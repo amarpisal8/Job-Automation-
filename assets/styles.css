@@ -1,0 +1,165 @@
+/* Typography */
+:root {
+  --sj-primary: #0d6efd;
+  --sj-primary-600: #0b5ed7;
+  --sj-bg: #f6f9ff;
+  --sj-glass-bg: rgba(255, 255, 255, 0.6);
+  --sj-glass-border: rgba(13, 110, 253, 0.15);
+  /* Dark text palette */
+  --sj-text-900: #0f172a;
+  --sj-text-800: #111827;
+  --sj-text-700: #1f2937;
+  --sj-text-600: #374151;
+  --sj-text-500: #6b7280;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: linear-gradient(120deg, #e8f0ff 0%, #f6f9ff 50%, #eef6ff 100%);
+  position: relative;
+  overflow-x: hidden;
+  color: var(--sj-text-800);
+}
+
+.logo-placeholder {
+  width: 36px;
+  height: 36px;
+  font-weight: 700;
+}
+
+/* Card and section helpers */
+.rounded-4 {
+  border-radius: 1rem !important;
+}
+
+.shadow-lg {
+  box-shadow: 0 10px 30px rgba(13, 110, 253, 0.08) !important;
+}
+
+.hiw-item {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hiw-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(13, 110, 253, 0.10);
+}
+
+/* Buttons */
+.btn-primary {
+  background-image: linear-gradient(135deg, var(--sj-primary), #3b82f6);
+  border: none;
+  box-shadow: 0 8px 20px rgba(13, 110, 253, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(13, 110, 253, 0.35);
+  filter: brightness(1.03);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 16px rgba(13, 110, 253, 0.25);
+}
+
+/* Navbar */
+.navbar-brand .logo-placeholder {
+  width: 32px;
+  height: 32px;
+  font-size: 0.9rem;
+}
+
+.glass-nav {
+  background: var(--sj-glass-bg) !important;
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid var(--sj-glass-border) !important;
+}
+
+/* Utilities */
+.py-md-6 {
+  padding-top: 5rem !important;
+  padding-bottom: 5rem !important;
+}
+
+@media (max-width: 576px) {
+  .display-6 {
+    font-size: 1.8rem;
+  }
+}
+
+/* Animated background gradient sheens */
+.animated-gradient:before,
+.hero-light:before {
+  content: "";
+  position: fixed;
+  inset: -20% -10% -20% -10%;
+  background: radial-gradient(60% 50% at 10% 20%, rgba(13,110,253,0.15) 0%, rgba(13,110,253,0) 60%),
+              radial-gradient(40% 35% at 80% 0%, rgba(59,130,246,0.18) 0%, rgba(59,130,246,0) 60%),
+              radial-gradient(40% 40% at 50% 100%, rgba(99,102,241,0.12) 0%, rgba(99,102,241,0) 60%);
+  animation: bgFloat 16s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes bgFloat {
+  0% { transform: translateY(-10px) translateX(0); }
+  50% { transform: translateY(10px) translateX(10px); }
+  100% { transform: translateY(-10px) translateX(-10px); }
+}
+
+/* Decorative floating shapes */
+.decor-shapes { position: absolute; inset: 0; pointer-events: none; }
+.decor-shapes .shape {
+  position: absolute;
+  filter: blur(20px);
+  opacity: 0.35;
+  border-radius: 40% 60% 60% 40% / 40% 40% 60% 60%;
+  animation: floatBlob 14s ease-in-out infinite;
+}
+.decor-shapes .shape.s1 { width: 160px; height: 160px; background: #3b82f6; top: -30px; left: -30px; animation-delay: 0s; }
+.decor-shapes .shape.s2 { width: 200px; height: 200px; background: #0d6efd; bottom: 10%; right: -40px; animation-delay: 2s; }
+.decor-shapes .shape.s3 { width: 140px; height: 140px; background: #6366f1; bottom: -30px; left: 20%; animation-delay: 4s; }
+
+@keyframes floatBlob {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(10px, -12px) rotate(8deg); }
+  100% { transform: translate(-6px, 8px) rotate(-6deg); }
+}
+
+/* Reveal on scroll */
+.reveal { opacity: 0; transform: translateY(16px) scale(0.98); transition: opacity 600ms ease, transform 700ms cubic-bezier(.2,.7,.3,1); }
+.reveal.show { opacity: 1; transform: none; }
+
+/* Inputs: focus glow */
+.form-control:focus {
+  box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.15);
+  border-color: rgba(13,110,253,0.65);
+}
+
+/* Success alert pop */
+.success-pop { animation: popIn 450ms cubic-bezier(.2,1,.2,1); }
+@keyframes popIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Dark palette usage */
+h1, h2, h3, h4, h5, h6 { color: var(--sj-text-900); }
+.text-secondary { color: var(--sj-text-600) !important; }
+
+/* Optional utilities */
+.text-d900 { color: var(--sj-text-900) !important; }
+.text-d800 { color: var(--sj-text-800) !important; }
+.text-d700 { color: var(--sj-text-700) !important; }
+.text-d600 { color: var(--sj-text-600) !important; }
+.text-d500 { color: var(--sj-text-500) !important; }
+

@@ -1,0 +1,142 @@
+{
+  "name": "Job Alert Scraper Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://in.indeed.com/jobs?q=&l=&sort=date",
+        "options": {}
+      },
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const cheerio = require('cheerio');\n\nconst html = $input.item.json.body;\nconst $ = cheerio.load(html);\n\nconst jobs = [];\n\n$('.job_seen_beacon').each((index, element) => {\n  const title = $(element).find('.jobTitle').text().trim();\n  const company = $(element).find('.companyName').text().trim();\n  const location = $(element).find('.companyLocation').text().trim();\n  const url = 'https://in.indeed.com' + $(element).find('a').attr('href');\n  const description = $(element).find('.job-snippet').text().trim();\n  const salary = $(element).find('.salary-snippet').text().trim() || 'Not specified';\n  const datePosted = $(element).find('.date').text().trim() || 'Recently';\n  \n  if (title && company && location) {\n    jobs.push({\n      title,\n      company,\n      location,\n      url,\n      description,\n      salary,\n      datePosted,\n      requirements: description, // Placeholder for skills\n      experience: 'Not specified', // Would need deeper scraping\n      hrEmail: 'Not available', // Indeed doesn't show this\n      hrContact: 'Not available' // Indeed doesn't show this\n    });\n  }\n});\n\nreturn [{ json: { jobs } }];\n"
+      },
+      "name": "Parse Jobs",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/job-alerts",
+        "options": {}
+      },
+      "name": "Get User Alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const jobs = $input.first().json.jobs;\nconst alertsResponse = $input.last().json;\nconst alerts = alertsResponse.data || [];\n\nconst matches = [];\n\nalerts.forEach(alert => {\n  if (!alert.isActive) return;\n  \n  jobs.forEach(job => {\n    let score = 0;\n    \n    // Check job title match\n    if (job.title.toLowerCase().includes(alert.jobTitle.toLowerCase())) score += 3;\n    \n    // Check location match\n    if (job.location.toLowerCase().includes(alert.location.toLowerCase())) score += 2;\n    \n    // Check keywords match\n    if (alert.keywords) {\n      const keywords = alert.keywords.toLowerCase().split(' ');\n      keywords.forEach(keyword => {\n        if (job.title.toLowerCase().includes(keyword) || \n            job.description.toLowerCase().includes(keyword)) {\n          score += 1;\n        }\n      });\n    }\n    \n    // Check experience (basic match)\n    if (alert.experience && job.description.toLowerCase().includes(alert.experience.toLowerCase())) {\n      score += 1;\n    }\n    \n    if (score >= 2) { // Minimum match threshold\n      matches.push({\n        job,\n        alert,\n        score\n      });\n    }\n  });\n});\n\nreturn matches.map(match => ({ json: match }));\n"
+      },
+      "name": "Filter Matches",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/send-job-alert",
+        "method": "POST",
+        "bodyContentType": "json",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "chatId",
+              "value": "={{ $json.alert.telegramId }}"
+            },
+            {
+              "name": "jobData",
+              "value": "={{ $json.job }}"
+            }
+          ]
+        }
+      },
+      "name": "Send Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Parse Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Jobs": {
+      "main": [
+        [
+          {
+            "node": "Get User Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Alerts": {
+      "main": [
+        [
+          {
+            "node": "Filter Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Matches": {
+      "main": [
+        [
+          {
+            "node": "Send Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null
+}
